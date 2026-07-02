@@ -15,6 +15,10 @@ frontend/build/
 # Uploads (fichiers utilisateurs — jamais versionnés)
 uploads/
 backend/uploads/
+**/e2e-uploads/
+
+# Navigateurs Playwright / caches
+.playwright/
 
 # Tests & couverture
 coverage/
