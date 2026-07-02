@@ -1,0 +1,46 @@
+Rapport de couverture - backend DataShare (Jest + Supertest)
+Genere via: npm run test:cov
+
+----------------------------|---------|----------|---------|---------|-------------------
+File                        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+----------------------------|---------|----------|---------|---------|-------------------
+All files                   |   94.92 |    72.72 |   93.33 |   95.01 |                   
+ src                        |     100 |      100 |     100 |     100 |                   
+  app-setup.ts              |     100 |      100 |     100 |     100 |                   
+ src/auth                   |     100 |      100 |     100 |     100 |                   
+  auth.controller.ts        |     100 |      100 |     100 |     100 |                   
+  auth.service.ts           |     100 |      100 |     100 |     100 |                   
+  current-user.decorator.ts |     100 |      100 |     100 |     100 |                   
+  jwt-auth.guard.ts         |     100 |      100 |     100 |     100 |                   
+  jwt.strategy.ts           |     100 |      100 |     100 |     100 |                   
+ src/auth/dto               |     100 |      100 |     100 |     100 |                   
+  login.dto.ts              |     100 |      100 |     100 |     100 |                   
+  register.dto.ts           |     100 |      100 |     100 |     100 |                   
+ src/common                 |   78.04 |    36.84 |     100 |      75 |                   
+  all-exceptions.filter.ts  |   57.14 |    28.57 |     100 |   52.63 | 35-53             
+  app-throttler.guard.ts    |     100 |      100 |     100 |     100 |                   
+  file-rules.ts             |     100 |       50 |     100 |     100 | 15                
+  transformers.ts           |     100 |       40 |     100 |     100 | 9-18              
+ src/config                 |    87.5 |      100 |     100 |    87.5 |                   
+  database.config.ts        |    87.5 |      100 |     100 |    87.5 | 20                
+ src/download               |   98.03 |    85.71 |     100 |   97.87 |                   
+  download.controller.ts    |     100 |      100 |     100 |     100 |                   
+  download.service.ts       |   96.77 |    85.71 |     100 |   96.55 | 60                
+ src/download/dto           |     100 |      100 |     100 |     100 |                   
+  download-password.dto.ts  |     100 |      100 |     100 |     100 |                   
+ src/files                  |   97.97 |    86.36 |   94.44 |   98.88 |                   
+  file.entity.ts            |     100 |      100 |     100 |     100 |                   
+  files.controller.ts       |      95 |        0 |     100 |   94.44 | 52                
+  files.service.ts          |   97.56 |    84.61 |    87.5 |     100 | 62-74             
+  multer.config.ts          |     100 |      100 |     100 |     100 |                   
+ src/files/dto              |     100 |       75 |     100 |     100 |                   
+  upload-options.dto.ts     |     100 |       75 |     100 |     100 | 13-25             
+ src/tasks                  |      88 |      100 |      50 |    90.9 |                   
+  purge.service.ts          |      88 |      100 |      50 |    90.9 | 22-23             
+ src/users                  |   95.83 |      100 |   83.33 |   94.73 |                   
+  user.entity.ts            |     100 |      100 |     100 |     100 |                   
+  users.service.ts          |   91.66 |      100 |      75 |      90 | 18                
+----------------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 5 passed, 5 total
+Tests:       24 passed, 24 total
