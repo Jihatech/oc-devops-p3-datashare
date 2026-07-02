@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    container_name: datashare-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-datashare}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-datashare}
+      POSTGRES_DB: ${DB_NAME:-datashare}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - datashare-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-datashare} -d ${DB_NAME:-datashare}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  datashare-db-data:
