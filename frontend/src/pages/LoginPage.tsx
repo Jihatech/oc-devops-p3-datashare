@@ -26,7 +26,7 @@ export default function LoginPage() {
   };
 
   return (
-    <section className="card auth-card" aria-labelledby="login-title">
+    <section className="panel card" aria-labelledby="login-title">
       <h1 id="login-title">Connexion</h1>
       {error && <Alert kind="error">{error}</Alert>}
       <form onSubmit={onSubmit} noValidate>
@@ -54,7 +54,7 @@ export default function LoginPage() {
             data-testid="password-input"
           />
         </div>
-        <button type="submit" className="btn btn-primary btn-block" disabled={loading} data-testid="submit">
+        <button type="submit" className="btn btn-dark btn-block" disabled={loading} data-testid="submit">
           {loading ? 'Connexion…' : 'Se connecter'}
         </button>
       </form>

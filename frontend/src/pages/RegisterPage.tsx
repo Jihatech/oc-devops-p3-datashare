@@ -30,7 +30,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <section className="card auth-card" aria-labelledby="register-title">
+    <section className="panel card" aria-labelledby="register-title">
       <h1 id="register-title">Créer un compte</h1>
       {error && <Alert kind="error">{error}</Alert>}
       <form onSubmit={onSubmit} noValidate>
@@ -63,7 +63,7 @@ export default function RegisterPage() {
             Au moins 8 caractères.
           </p>
         </div>
-        <button type="submit" className="btn btn-primary btn-block" disabled={loading} data-testid="submit">
+        <button type="submit" className="btn btn-dark btn-block" disabled={loading} data-testid="submit">
           {loading ? 'Création…' : "S'inscrire"}
         </button>
       </form>

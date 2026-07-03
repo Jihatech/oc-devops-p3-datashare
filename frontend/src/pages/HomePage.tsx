@@ -4,14 +4,21 @@ import type { FileView } from '../api/client';
 import Alert from '../components/Alert';
 import {
   formatBytes,
-  formatDate,
   hasForbiddenExtension,
   MAX_FILE_SIZE,
 } from '../utils/format';
 
+type Filter = 'all' | 'active' | 'expired';
+
+function statusLabel(f: FileView): string {
+  if (f.expired) return 'Expiré';
+  const days = Math.ceil((new Date(f.expiresAt).getTime() - Date.now()) / (24 * 3600 * 1000));
+  return days <= 1 ? 'Expire demain' : `Expire dans ${days} jours`;
+}
+
 export default function HomePage() {
   const [files, setFiles] = useState<FileView[]>([]);
-  const [includeExpired, setIncludeExpired] = useState(false);
+  const [filter, setFilter] = useState<Filter>('all');
   const [listError, setListError] = useState('');
 
   const [expiryDays, setExpiryDays] = useState(7);
@@ -19,17 +26,17 @@ export default function HomePage() {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [lastLink, setLastLink] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copiedId, setCopiedId] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const loadHistory = useCallback(async () => {
     setListError('');
     try {
-      setFiles(await api.listFiles(includeExpired));
+      setFiles(await api.listFiles(true));
     } catch (err) {
       setListError((err as Error).message);
     }
-  }, [includeExpired]);
+  }, []);
 
   useEffect(() => {
     void loadHistory();
@@ -70,11 +77,11 @@ export default function HomePage() {
     }
   };
 
-  const copyLink = async (link: string) => {
+  const copyLink = async (id: string, link: string) => {
     try {
       await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(''), 2000);
     } catch {
       window.prompt('Copiez le lien :', link);
     }
@@ -93,19 +100,30 @@ export default function HomePage() {
     }
   };
 
+  const displayed = files.filter((f) =>
+    filter === 'all' ? true : filter === 'active' ? !f.expired : f.expired,
+  );
+
   return (
-    <div className="dashboard">
-      <section className="card" aria-labelledby="upload-title">
-        <h1 id="upload-title">Envoyer un fichier</h1>
+    <>
+      <section className="card" id="ajouter" aria-labelledby="upload-title" style={{ marginBottom: '1.5rem' }}>
+        <h2 id="upload-title">Ajouter un fichier</h2>
         {uploadError && <Alert kind="error">{uploadError}</Alert>}
         {lastLink && (
           <Alert kind="success">
-            <p>Lien de téléchargement généré :</p>
-            <div className="link-row">
-              <code data-testid="generated-link">{lastLink}</code>
-              <button type="button" className="btn btn-secondary" onClick={() => copyLink(lastLink)} data-testid="copy-link">
-                {copied ? 'Copié !' : 'Copier'}
-              </button>
+            <div>
+              <p style={{ margin: '0 0 0.4rem' }}>Lien de téléchargement généré :</p>
+              <div className="link-row">
+                <code data-testid="generated-link">{lastLink}</code>
+                <button
+                  type="button"
+                  className="btn btn-coral btn-sm"
+                  onClick={() => copyLink('__new', lastLink)}
+                  data-testid="copy-link"
+                >
+                  {copiedId === '__new' ? 'Copié !' : 'Copier'}
+                </button>
+              </div>
             </div>
           </Alert>
         )}
@@ -142,68 +160,69 @@ export default function HomePage() {
               data-testid="upload-password"
             />
           </div>
-          <button type="submit" className="btn btn-primary" disabled={uploading} data-testid="upload-submit">
-            {uploading ? 'Envoi…' : 'Générer le lien'}
+          <button type="submit" className="btn btn-coral" disabled={uploading} data-testid="upload-submit">
+            <span aria-hidden="true">⬆</span> {uploading ? 'Envoi…' : 'Générer le lien'}
           </button>
         </form>
       </section>
 
-      <section className="card" aria-labelledby="history-title">
-        <div className="history-head">
-          <h2 id="history-title">Mes fichiers</h2>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              checked={includeExpired}
-              onChange={(e) => setIncludeExpired(e.target.checked)}
-              data-testid="include-expired"
-            />
-            Afficher les liens expirés
-          </label>
+      <section aria-labelledby="files-title">
+        <h1 id="files-title">Mes fichiers</h1>
+        <div className="tabs" role="tablist" aria-label="Filtrer les fichiers">
+          {([
+            ['all', 'Tous'],
+            ['active', 'Actifs'],
+            ['expired', 'Expiré'],
+          ] as [Filter, string][]).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={filter === key}
+              className={`tab ${filter === key ? 'active' : ''}`}
+              onClick={() => setFilter(key)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
+
         {listError && <Alert kind="error">{listError}</Alert>}
-        {files.length === 0 ? (
-          <p className="muted">Aucun fichier pour le moment.</p>
+
+        {displayed.length === 0 ? (
+          <p className="muted">Aucun fichier à afficher.</p>
         ) : (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Nom</th>
-                  <th scope="col">Taille</th>
-                  <th scope="col">Envoyé le</th>
-                  <th scope="col">Expire le</th>
-                  <th scope="col">État</th>
-                  <th scope="col">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {files.map((f) => (
-                  <tr key={f.id} data-testid="history-row">
-                    <td>
-                      {f.originalName}
-                      {f.hasPassword && (
-                        <span className="badge" title="Protégé par mot de passe">
-                          🔑
-                        </span>
-                      )}
-                    </td>
-                    <td>{formatBytes(f.size)}</td>
-                    <td>{formatDate(f.createdAt)}</td>
-                    <td>{formatDate(f.expiresAt)}</td>
-                    <td>
-                      <span className={`state ${f.expired ? 'state-expired' : 'state-valid'}`}>
-                        {f.expired ? 'Expiré' : 'Valide'}
+          <div className="file-list">
+            {displayed.map((f) => (
+              <div className="file-row" data-testid="history-row" key={f.id}>
+                <span className="file-icon" aria-hidden="true">
+                  📄
+                </span>
+                <div className="file-main">
+                  <div className="file-name">
+                    {f.originalName}
+                    {f.hasPassword && (
+                      <span className="lock" title="Protégé par mot de passe">
+                        {' '}
+                        🔒
                       </span>
-                    </td>
-                    <td className="actions">
+                    )}
+                  </div>
+                  <div className={`file-sub ${f.expired ? 'expired' : ''}`}>
+                    {statusLabel(f)} · {formatBytes(f.size)}
+                  </div>
+                </div>
+                <div className="file-actions">
+                  {f.expired ? (
+                    <span className="expired-note">Ce fichier a expiré, il n'est plus stocké chez nous.</span>
+                  ) : (
+                    <>
                       <button
                         type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => copyLink(f.link)}
-                        disabled={f.expired}
+                        className="btn btn-coral btn-sm"
+                        onClick={() => copyLink(f.id, f.link)}
                       >
-                        Copier le lien
+                        {copiedId === f.id ? 'Copié !' : 'Copier le lien'}
                       </button>
                       <button
                         type="button"
@@ -211,16 +230,16 @@ export default function HomePage() {
                         onClick={() => onDelete(f)}
                         data-testid="delete-btn"
                       >
-                        Supprimer
+                        <span aria-hidden="true">🗑</span> Supprimer
                       </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </section>
-    </div>
+    </>
   );
 }

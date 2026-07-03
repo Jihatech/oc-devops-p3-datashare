@@ -7,7 +7,7 @@ export async function registerViaUI(page: Page): Promise<string> {
   await page.getByTestId('email-input').fill(email);
   await page.getByTestId('password-input').fill('Password123');
   await page.getByTestId('submit').click();
-  await expect(page.getByRole('heading', { name: 'Envoyer un fichier' })).toBeVisible();
+  await expect(page.getByTestId('file-input')).toBeVisible();
   return email;
 }
 

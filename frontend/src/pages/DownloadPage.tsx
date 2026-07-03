@@ -3,7 +3,14 @@ import { useParams } from 'react-router-dom';
 import * as api from '../api/client';
 import type { ApiError, PublicFileInfo } from '../api/client';
 import Alert from '../components/Alert';
-import { formatBytes, formatDate } from '../utils/format';
+import { formatBytes } from '../utils/format';
+
+function expiryLabel(expiresAt: string): string {
+  const ms = new Date(expiresAt).getTime() - Date.now();
+  const days = Math.ceil(ms / (24 * 3600 * 1000));
+  if (days <= 1) return 'Ce fichier expirera bientôt.';
+  return `Ce fichier expirera dans ${days} jours.`;
+}
 
 export default function DownloadPage() {
   const { token = '' } = useParams();
@@ -63,8 +70,8 @@ export default function DownloadPage() {
 
   if (loadError) {
     return (
-      <section className="card download-card" aria-labelledby="dl-title">
-        <h1 id="dl-title">Téléchargement</h1>
+      <section className="panel card" aria-labelledby="dl-title">
+        <h1 id="dl-title">Télécharger un fichier</h1>
         <Alert kind="error">{loadError}</Alert>
       </section>
     );
@@ -72,40 +79,36 @@ export default function DownloadPage() {
 
   if (!info) {
     return (
-      <section className="card download-card">
+      <section className="panel card">
         <p role="status">Chargement des informations…</p>
       </section>
     );
   }
 
   return (
-    <section className="card download-card" aria-labelledby="dl-title">
+    <section className="panel card" aria-labelledby="dl-title">
       <h1 id="dl-title">Télécharger un fichier</h1>
-      <dl className="meta">
+
+      <div className="dl-file">
+        <span className="file-icon" aria-hidden="true">
+          📄
+        </span>
         <div>
-          <dt>Nom</dt>
-          <dd data-testid="file-name">{info.originalName}</dd>
+          <div className="file-name" data-testid="file-name">
+            {info.originalName}
+          </div>
+          <div className="dl-size">{formatBytes(info.size)}</div>
         </div>
-        <div>
-          <dt>Type</dt>
-          <dd>{info.mimeType}</dd>
-        </div>
-        <div>
-          <dt>Taille</dt>
-          <dd>{formatBytes(info.size)}</dd>
-        </div>
-        <div>
-          <dt>Expire le</dt>
-          <dd>{formatDate(info.expiresAt)}</dd>
-        </div>
-      </dl>
+      </div>
+
+      <Alert kind="info">{expiryLabel(info.expiresAt)}</Alert>
 
       {dlError && <Alert kind="error">{dlError}</Alert>}
 
       <form onSubmit={onDownload} noValidate>
         {info.hasPassword && (
           <div className="field">
-            <label htmlFor="dl-password">Ce fichier est protégé — mot de passe</label>
+            <label htmlFor="dl-password">Mot de passe</label>
             <input
               id="dl-password"
               type="password"
@@ -117,8 +120,8 @@ export default function DownloadPage() {
             />
           </div>
         )}
-        <button type="submit" className="btn btn-primary btn-block" disabled={downloading} data-testid="download-btn">
-          {downloading ? 'Téléchargement…' : 'Télécharger le fichier'}
+        <button type="submit" className="btn btn-coral btn-block" disabled={downloading} data-testid="download-btn">
+          <span aria-hidden="true">⬇</span> {downloading ? 'Téléchargement…' : 'Télécharger'}
         </button>
       </form>
     </section>
