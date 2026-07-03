@@ -8,6 +8,7 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -18,10 +19,14 @@ export default function RegisterPage() {
       setError('Le mot de passe doit contenir au moins 8 caractères.');
       return;
     }
+    if (password !== confirm) {
+      setError('Les mots de passe ne correspondent pas.');
+      return;
+    }
     setLoading(true);
     try {
       await register(email, password);
-      navigate('/');
+      navigate('/upload');
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -35,12 +40,13 @@ export default function RegisterPage() {
       {error && <Alert kind="error">{error}</Alert>}
       <form onSubmit={onSubmit} noValidate>
         <div className="field">
-          <label htmlFor="email">Adresse e-mail</label>
+          <label htmlFor="email">Email</label>
           <input
             id="email"
             type="email"
             autoComplete="email"
             required
+            placeholder="Saisissez votre email…"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             data-testid="email-input"
@@ -54,22 +60,32 @@ export default function RegisterPage() {
             autoComplete="new-password"
             required
             minLength={8}
-            aria-describedby="password-hint"
+            placeholder="Saisissez votre mot de passe…"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             data-testid="password-input"
           />
-          <p id="password-hint" className="hint">
-            Au moins 8 caractères.
-          </p>
         </div>
-        <button type="submit" className="btn btn-dark btn-block" disabled={loading} data-testid="submit">
-          {loading ? 'Création…' : "S'inscrire"}
+        <div className="field">
+          <label htmlFor="confirm">Vérification du mot de passe</label>
+          <input
+            id="confirm"
+            type="password"
+            autoComplete="new-password"
+            required
+            placeholder="Saisissez-le à nouveau"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            data-testid="confirm-input"
+          />
+        </div>
+        <p className="switch-link">
+          <Link to="/login">J'ai déjà un compte</Link>
+        </p>
+        <button type="submit" className="btn btn-coral btn-block" disabled={loading} data-testid="submit">
+          {loading ? 'Création…' : 'Créer mon compte'}
         </button>
       </form>
-      <p className="muted">
-        Déjà inscrit ? <Link to="/login">Se connecter</Link>
-      </p>
     </section>
   );
 }

@@ -467,3 +467,71 @@ input::placeholder {
     flex-wrap: wrap;
   }
 }
+
+/* ---------- Liens de bascule (auth) ---------- */
+.switch-link {
+  text-align: center;
+  margin: 0.25rem 0 0.85rem;
+}
+.switch-link a {
+  color: var(--coral-strong);
+  font-weight: 600;
+  text-decoration: none;
+}
+.switch-link a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Upload : dropzone & aperçu ---------- */
+.visually-hidden-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.dropzone {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  border: 2px dashed var(--coral-soft-border);
+  border-radius: 12px;
+  background: #fff7f2;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+.dropzone > span:first-child {
+  font-size: 1.6rem;
+  color: var(--coral);
+}
+.dropzone:hover {
+  background: var(--coral-soft-bg);
+}
+.file-picked {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: #fff;
+}
+.link-box {
+  border: 1px solid var(--card-border);
+  background: #fff;
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+}
+.link-box a {
+  color: var(--coral-strong);
+  word-break: break-all;
+}

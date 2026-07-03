@@ -6,6 +6,8 @@ test('suppression d’un fichier avec confirmation', async ({ page }) => {
   await registerViaUI(page);
   await uploadAndGetPath(page, 'todelete.txt', 'à supprimer');
 
+  // La liste est sur la page "Mes fichiers"
+  await page.goto('/files');
   await expect(page.getByTestId('history-row')).toHaveCount(1);
 
   // La confirmation est requise avant suppression

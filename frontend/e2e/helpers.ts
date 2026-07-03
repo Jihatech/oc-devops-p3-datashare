@@ -6,8 +6,10 @@ export async function registerViaUI(page: Page): Promise<string> {
   await page.goto('/register');
   await page.getByTestId('email-input').fill(email);
   await page.getByTestId('password-input').fill('Password123');
+  await page.getByTestId('confirm-input').fill('Password123');
   await page.getByTestId('submit').click();
-  await expect(page.getByTestId('file-input')).toBeVisible();
+  // Redirection vers la page d'upload
+  await expect(page.getByRole('heading', { name: 'Ajouter un fichier' })).toBeVisible();
   return email;
 }
 

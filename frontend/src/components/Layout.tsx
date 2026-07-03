@@ -14,7 +14,10 @@ export default function Layout({ children }: { children: ReactNode }) {
     navigate('/login');
   };
 
-  if (isAuthenticated) {
+  // Le tableau de bord "Mes fichiers" utilise la sidebar ; tout le reste le dégradé + header.
+  const isDashboard = isAuthenticated && location.pathname === '/files';
+
+  if (isDashboard) {
     return (
       <div className="shell">
         <a className="skip-link" href="#contenu">
@@ -26,18 +29,18 @@ export default function Layout({ children }: { children: ReactNode }) {
               DataShare
             </Link>
             <nav className="side-nav" aria-label="Navigation principale">
-              <span className="side-link active" aria-current="page">
+              <Link to="/files" className="side-link active" aria-current="page">
                 Mes fichiers
-              </span>
+              </Link>
             </nav>
           </div>
           <p className="copyright">Copyright DataShare® {YEAR}</p>
         </aside>
         <div className="content">
           <div className="content-top">
-            <a href="#ajouter" className="btn btn-dark">
+            <Link to="/upload" className="btn btn-dark">
               Ajouter des fichiers
-            </a>
+            </Link>
             <button type="button" className="btn btn-link-coral" onClick={handleLogout}>
               <span aria-hidden="true">⎋</span> Déconnexion
             </button>
@@ -59,11 +62,16 @@ export default function Layout({ children }: { children: ReactNode }) {
         <Link to="/" className="brand">
           DataShare
         </Link>
-        {location.pathname !== '/login' && (
-          <Link to="/login" className="btn btn-dark">
-            Se connecter
-          </Link>
-        )}
+        {location.pathname !== '/login' &&
+          (isAuthenticated ? (
+            <Link to="/files" className="btn btn-dark">
+              Mon espace
+            </Link>
+          ) : (
+            <Link to="/login" className="btn btn-dark">
+              Se connecter
+            </Link>
+          ))}
       </header>
       <main id="contenu" className="gradient-main">
         {children}

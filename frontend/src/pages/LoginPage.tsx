@@ -17,7 +17,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
-      navigate('/');
+      navigate('/upload');
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -31,12 +31,13 @@ export default function LoginPage() {
       {error && <Alert kind="error">{error}</Alert>}
       <form onSubmit={onSubmit} noValidate>
         <div className="field">
-          <label htmlFor="email">Adresse e-mail</label>
+          <label htmlFor="email">Email</label>
           <input
             id="email"
             type="email"
             autoComplete="email"
             required
+            placeholder="Saisissez votre email…"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             data-testid="email-input"
@@ -49,18 +50,19 @@ export default function LoginPage() {
             type="password"
             autoComplete="current-password"
             required
+            placeholder="Saisissez votre mot de passe…"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             data-testid="password-input"
           />
         </div>
-        <button type="submit" className="btn btn-dark btn-block" disabled={loading} data-testid="submit">
-          {loading ? 'Connexion…' : 'Se connecter'}
+        <p className="switch-link">
+          <Link to="/register">Créer un compte</Link>
+        </p>
+        <button type="submit" className="btn btn-coral btn-block" disabled={loading} data-testid="submit">
+          {loading ? 'Connexion…' : 'Connexion'}
         </button>
       </form>
-      <p className="muted">
-        Pas encore de compte ? <Link to="/register">Créer un compte</Link>
-      </p>
     </section>
   );
 }
